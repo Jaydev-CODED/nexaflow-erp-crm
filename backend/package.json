@@ -1,5 +1,5 @@
 {
-  "name": "idurar-erp-crm",
+  "name": "nexaflow-erp-crm",
   "version": "4.1.0",
   "engines": {
     "npm": "10.2.4",
@@ -13,6 +13,7 @@
     "test": "node --test test/*.test.mjs",
     "production": "NODE_ENV=production",
     "setup": "tsx src/setup/setup.ts",
+    "seed": "tsx src/setup/seedDemo.ts",
     "upgrade": "node src/setup/upgrade.js",
     "reset": "tsx src/setup/reset.ts"
   },
@@ -62,8 +63,8 @@
     "typescript": "^7.0.2"
   },
   "main": "dist/server.js",
-  "author": "IDURAR",
-  "email": "hello@idurarapp.com",
+  "author": "NexaFlow",
+  "email": "hello@nexaflow.app",
   "license": "Fair-code License",
   "repository": {
     "type": "git",

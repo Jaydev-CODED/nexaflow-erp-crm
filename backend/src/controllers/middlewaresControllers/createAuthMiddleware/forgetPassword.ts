@@ -35,14 +35,20 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
   }
 
   const user = await User.findOne({ email: email, removed: false });
-  const databasePassword = await UserPassword.findOne({ user: user._id, removed: false });
 
-  // console.log(user);
   if (!user)
     return res.status(404).json({
       success: false,
       result: null,
       message: 'No account with this email has been registered.',
+    });
+
+  const databasePassword = await UserPassword.findOne({ user: user._id, removed: false });
+  if (!databasePassword)
+    return res.status(404).json({
+      success: false,
+      result: null,
+      message: 'No account password record found.',
     });
 
   const resetToken = shortid.generate();
@@ -55,10 +61,10 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
   ).exec();
 
   const settings = useAppSettings();
-  const idurar_app_email = settings['idurar_app_email'];
-  const idurar_base_url = settings['idurar_base_url'];
+  const appEmail = settings['nexaflow_app_email'] || settings['idurar_app_email'];
+  const baseUrl = settings['nexaflow_base_url'] || settings['idurar_base_url'];
 
-  const url = checkAndCorrectURL(idurar_base_url);
+  const url = checkAndCorrectURL(baseUrl);
 
   const link = url + '/resetpassword/' + user._id + '/' + resetToken;
 
@@ -66,8 +72,8 @@ const forgetPassword = async (req: Request, res: Response, { userModel }: { user
     email,
     name: user.name,
     link,
-    subject: 'Reset your password | idurar',
-    idurar_app_email,
+    subject: 'Reset your password | NexaFlow',
+    senderEmail: appEmail,
     type: 'passwordVerfication',
   });
 

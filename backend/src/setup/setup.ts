@@ -33,7 +33,7 @@ async function setupApp() {
   try {
     await mongoose.connect(String(process.env.DATABASE), { serverSelectionTimeoutMS: 10000 });
     await install({
-      name: 'IDURAR',
+      name: 'NexaFlow',
       surname: 'Admin',
       email: process.env.SETUP_ADMIN_EMAIL || 'admin@admin.com',
       password: process.env.SETUP_ADMIN_PASSWORD || 'admin123',

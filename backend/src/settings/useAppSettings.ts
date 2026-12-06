@@ -1,7 +1,7 @@
 const useAppSettings = () => {
   let settings: Record<string, string> = {};
-  settings['idurar_app_email'] = 'noreply@idurarapp.com';
-  settings['idurar_base_url'] = 'https://cloud.idurarapp.com';
+  settings['nexaflow_app_email'] = 'noreply@nexaflow.app';
+  settings['nexaflow_base_url'] = 'http://localhost:3000';
   return settings;
 };
 

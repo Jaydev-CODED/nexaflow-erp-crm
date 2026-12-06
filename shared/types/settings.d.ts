@@ -14,12 +14,12 @@ export interface MoneyFormatSettings {
 }
 
 export interface AppSettings {
-  idurar_app_date_format?: string;
-  idurar_app_language?: string;
-  idurar_app_country?: string | null;
-  idurar_app_timezone?: string | null;
-  idurar_app_email?: string | null;
-  idurar_app_company_email?: string | null;
+  nexaflow_app_date_format?: string;
+  nexaflow_app_language?: string;
+  nexaflow_app_country?: string | null;
+  nexaflow_app_timezone?: string | null;
+  nexaflow_app_email?: string | null;
+  nexaflow_app_company_email?: string | null;
   [key: string]: SettingValue;
 }
 

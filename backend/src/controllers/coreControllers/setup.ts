@@ -11,7 +11,7 @@ const {
 
 import type { Request, Response } from 'express';
 
-const appInfo = { name: 'IDURAR', version: '4.1.0' };
+const appInfo = { name: 'NexaFlow', version: '4.1.0' };
 
 const errorFor = (error: unknown) => {
   const err = error as { name?: string; message?: string };
@@ -157,7 +157,7 @@ const runSetup = async (req: Request, res: Response) => {
       success: false,
       result: null,
       configured: true,
-      message: 'Invalid DATABASE url. Use mongodb:// or mongodb+srv:// (e.g. mongodb://localhost:27017/idurar).',
+      message: 'Invalid DATABASE url. Use mongodb:// or mongodb+srv:// (e.g. mongodb://localhost:27017/nexaflow).',
     });
   }
 
@@ -186,7 +186,7 @@ const runSetup = async (req: Request, res: Response) => {
         connected: true,
         warnings: [],
       },
-      message: 'Successfully IDURAR App Setup',
+      message: 'Successfully NexaFlow App Setup',
     });
   } catch (err: unknown) {
     const setupErr = err as { code?: string; message?: string };

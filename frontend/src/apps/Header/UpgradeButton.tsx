@@ -1,36 +1,74 @@
-import { Avatar, Popover, Button, Badge, Col, List } from 'antd';
+import { Button, Dropdown, Space } from 'antd';
+import {
+  PlusOutlined,
+  FileTextOutlined,
+  FileDoneOutlined,
+  UserAddOutlined,
+  FunnelPlotOutlined,
+  ShoppingOutlined,
+  ThunderboltOutlined,
+} from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
 
-// import Notifications from '@/components/Notification';
+export default function QuickCreateButton() {
+  const navigate = useNavigate();
 
-import { RocketOutlined } from '@ant-design/icons';
-
-import useLanguage from '@/locale/useLanguage';
-
-export default function UpgradeButton() {
-  const translate = useLanguage();
+  const items = [
+    {
+      key: 'invoice',
+      icon: <FileTextOutlined />,
+      label: 'New Invoice',
+      onClick: () => navigate('/invoice/create'),
+    },
+    {
+      key: 'quote',
+      icon: <FileDoneOutlined />,
+      label: 'New Quote',
+      onClick: () => navigate('/quote/create'),
+    },
+    {
+      type: 'divider' as const,
+    },
+    {
+      key: 'customer',
+      icon: <UserAddOutlined />,
+      label: 'Add Customer',
+      onClick: () => navigate('/customer'),
+    },
+    {
+      key: 'lead',
+      icon: <FunnelPlotOutlined />,
+      label: 'Add Lead',
+      onClick: () => navigate('/lead'),
+    },
+    {
+      key: 'product',
+      icon: <ShoppingOutlined />,
+      label: 'Add Product',
+      onClick: () => navigate('/product'),
+    },
+  ];
 
   return (
-    <Badge count={1} size="small">
+    <Dropdown menu={{ items }} trigger={['click']} placement="bottomRight">
       <Button
         type="primary"
+        icon={<ThunderboltOutlined />}
         style={{
-          float: 'right',
-          marginTop: '5px',
-          cursor: 'pointer',
-          background: '#16923e',
-          boxShadow: '0 2px 0 rgb(82 196 26 / 20%)',
-        }}
-        icon={<RocketOutlined />}
-        onClick={() => {
-          window.open(`https://entreprise.idurarapp.com`);
+          marginTop: '4px',
+          background: 'linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%)',
+          border: 'none',
+          borderRadius: 8,
+          fontWeight: 600,
+          boxShadow: '0 4px 12px rgba(79, 70, 229, 0.25)',
         }}
       >
-        {translate('Try Entreprise Version')}
+        <Space size={4}>
+          <span>Quick Create</span>
+          <PlusOutlined style={{ fontSize: 11 }} />
+        </Space>
       </Button>
-    </Badge>
+    </Dropdown>
   );
 }
 
-console.log(
-  '🚀 Welcome to IDURAR ERP CRM! Did you know that we also offer commercial customization services? Contact us at hello@idurarapp.com for more information.'
-);

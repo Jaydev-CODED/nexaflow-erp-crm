@@ -22,7 +22,7 @@ const DefaultApp = () => (
   </Localization>
 );
 
-export default function IdurarOs() {
+export default function NexaFlowOs() {
   const { isLoggedIn }: any = useSelector(selectAuth);
   const navigate = useNavigate();
   const [installChecked, setInstallChecked]: any = useState(false);
@@ -35,7 +35,6 @@ export default function IdurarOs() {
         const res = await request.setupStatus();
         if (cancelled) return;
 
-        // errorHandler returns { success: false, result: null, message } on network/server errors.
         if (!res || !res.success) {
           setInstallChecked(true);
           setSetupError({
@@ -87,17 +86,13 @@ export default function IdurarOs() {
     };
   }, [navigate]);
 
-  console.log(
-    '🚀 Welcome to IDURAR ERP CRM! Did you know that we also offer commercial customization services? Contact us at hello@idurarapp.com for more information.',
-  );
-
   if (!installChecked) {
     return <PageLoader />;
   }
 
   if (setupError) {
     return (
-      <div style={{ padding: 40, maxWidth: 560, margin: '0 auto', textAlign: 'center' }}>
+      <div style={{ padding: 40, maxWidth: 560, margin: '0 auto' }}>
         <Alert
           type="error"
           message={setupError.type === 'unreachable' ? 'Backend unreachable' : 'Setup not ready'}

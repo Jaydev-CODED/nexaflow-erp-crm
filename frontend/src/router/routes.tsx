@@ -4,6 +4,7 @@ import { Navigate } from 'react-router-dom';
 
 const Logout = lazy(() => import('@/pages/Logout'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
+const Dashboard = lazy(() => import('@/pages/Dashboard'));
 
 
 const Customer = lazy(() => import('@/pages/Customer'));
@@ -55,7 +56,11 @@ let routes: Record<string, any> = {
     },
     {
       path: '/',
-      element: <Invoice />,
+      element: <Dashboard />,
+    },
+    {
+      path: '/dashboard',
+      element: <Dashboard />,
     },
     {
       path: '/customer',

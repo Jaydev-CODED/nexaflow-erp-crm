@@ -6,15 +6,15 @@ const sendMail = async ({
   email,
   name,
   link,
-  idurar_app_email,
-  subject = 'Verify your email | idurar',
+  senderEmail,
+  subject = 'Verify your email | NexaFlow',
   type = 'emailVerfication',
   emailToken,
 }: {
   email: string;
   name: string;
   link: string;
-  idurar_app_email: string;
+  senderEmail: string;
   subject?: string;
   type?: string;
   emailToken?: string;
@@ -22,7 +22,7 @@ const sendMail = async ({
   const resend = new Resend(process.env.RESEND_API);
 
   const { data } = await resend.emails.send({
-    from: idurar_app_email,
+    from: senderEmail,
     to: email,
     subject,
     html: passwordVerfication({ name, link }),

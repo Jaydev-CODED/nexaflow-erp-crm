@@ -6,8 +6,13 @@ const router = express.Router();
 
 const adminController = require('@/controllers/coreControllers/adminController');
 const settingController = require('@/controllers/coreControllers/settingController');
+const dashboardController = require('@/controllers/coreControllers/dashboardController');
 
 const { img402Upload } = require('@/middlewares/uploadMiddleware');
+
+// //_______________________________ Dashboard Analytics _______________________________
+
+router.route('/dashboard/analytics').get(catchErrors(dashboardController.analytics));
 
 // //_______________________________ Admin management_______________________________
 

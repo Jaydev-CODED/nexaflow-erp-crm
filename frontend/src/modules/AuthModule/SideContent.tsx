@@ -1,14 +1,10 @@
-import { Space, Layout, Divider, Typography } from 'antd';
-import logo from '@/style/images/idurar-crm-erp.svg';
-import useLanguage from '@/locale/useLanguage';
-import { useSelector } from 'react-redux';
+import { Layout, Typography } from 'antd';
+import logo from '@/style/images/nexaflow-crm-erp.svg';
 
 const { Content } = Layout;
 const { Title, Text } = Typography;
 
 export default function SideContent() {
-  const translate = useLanguage();
-
   return (
     <Content
       style={{
@@ -22,17 +18,17 @@ export default function SideContent() {
       <div style={{ width: '100%' }}>
         <img
           src={logo}
-          alt="IDURAR ERP CRM"
+          alt="NexaFlow ERP CRM"
           style={{ margin: '0 0 40px', display: 'block' }}
-          height={63}
-          width={220}
+          height={56}
+          width={240}
         />
 
-        <Title level={1} style={{ fontSize: 28 }}>
-          Free Open Source ERP / CRM
+        <Title level={1} style={{ fontSize: 28, color: '#1E1B4B' }}>
+          NexaFlow ERP & CRM Suite
         </Title>
-        <Text>
-          Accounting / Invoicing / Quote App <b /> based on Node.js React.js Ant Design
+        <Text style={{ color: '#475569', fontSize: 15 }}>
+          Unified Revenue Command, Quote-to-Cash Pipeline, Customer Intelligence &amp; Real-Time Inventory Operations.
         </Text>
 
         <div className="space20"></div>

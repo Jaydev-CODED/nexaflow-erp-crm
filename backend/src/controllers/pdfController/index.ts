@@ -60,7 +60,7 @@ module.exports.generatePdf = async (
       // Compile Pug template
 
       const settings = await loadSettings();
-      const selectedLang = settings['idurar_app_language'];
+      const selectedLang = settings['nexaflow_app_language'] ?? settings['idurar_app_language'];
       const translate = useLanguage({ selectedLang });
 
       const {
@@ -110,7 +110,7 @@ module.exports.generatePdf = async (
         throw new Error('No Chrome/Chromium binary found for PDF generation.');
       }
 
-      const userDataDir = path.join(require('os').tmpdir(), 'idurar-chrome-profile');
+      const userDataDir = path.join(require('os').tmpdir(), 'nexaflow-chrome-profile');
       fs.mkdirSync(userDataDir, { recursive: true });
       const args = [
         '--headless=new',

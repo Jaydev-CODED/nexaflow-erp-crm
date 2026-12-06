@@ -1,20 +1,48 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Dropdown, Table } from 'antd';
 
 import { request } from '@/request';
-import useFetch from '@/hooks/useFetch';
 
-import { EllipsisOutlined, EyeOutlined, EditOutlined, FilePdfOutlined } from '@ant-design/icons';
+import {
+  EllipsisOutlined,
+  EyeOutlined,
+  EditOutlined,
+  FilePdfOutlined,
+  SwapOutlined,
+} from '@ant-design/icons';
 import { useDispatch } from 'react-redux';
 import { erp } from '@/redux/erp/actions';
 import useLanguage from '@/locale/useLanguage';
 import { useNavigate } from 'react-router-dom';
 import { DOWNLOAD_BASE_URL } from '@/config/serverApiConfig';
 
-export default function RecentTable({ ...props }: any) {
+export default function RecentTable({ entity, dataTableColumns, onConverted, refreshToken }: any) {
   const translate = useLanguage();
-  let { entity, dataTableColumns } = props;
+  const navigate = useNavigate();
+  const dispatch: any = useDispatch();
 
-  const items = [
+  const [rows, setRows] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  const loadRows = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const res: any = await request.list({ entity, options: { page: 1, items: 5 } });
+      if (res?.success && Array.isArray(res?.result)) {
+        setRows(res.result.slice(0, 5));
+      } else {
+        setRows([]);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }, [entity]);
+
+  useEffect(() => {
+    loadRows();
+  }, [loadRows, refreshToken]);
+
+  const items: any[] = [
     {
       label: translate('Show'),
       key: 'read',
@@ -25,15 +53,21 @@ export default function RecentTable({ ...props }: any) {
       key: 'edit',
       icon: <EditOutlined />,
     },
+    ...(entity === 'quote'
+      ? [
+          {
+            label: 'Convert to Invoice',
+            key: 'convert',
+            icon: <SwapOutlined />,
+          },
+        ]
+      : []),
     {
       label: translate('Download'),
       key: 'download',
       icon: <FilePdfOutlined />,
     },
   ];
-
-  const navigate = useNavigate();
-  const dispatch: any = useDispatch();
 
   const handleRead = (record: any) => {
     dispatch(erp.currentItem({ data: record }));
@@ -46,8 +80,15 @@ export default function RecentTable({ ...props }: any) {
   const handleDownload = (record: any) => {
     window.open(`${DOWNLOAD_BASE_URL}${entity}/${entity}-${record._id}.pdf`, '_blank');
   };
+  const handleConvert = async (record: any) => {
+    const res = await request.convert({ entity: 'quote', id: record._id });
+    if (res?.success && res?.result && (res.result as { _id?: string })._id) {
+      if (onConverted) onConverted();
+      navigate(`/invoice/read/${(res.result as { _id: string })._id}`);
+    }
+  };
 
-  dataTableColumns = [
+  const columnsWithActions = [
     ...dataTableColumns,
     {
       title: '',
@@ -64,10 +105,12 @@ export default function RecentTable({ ...props }: any) {
                 case 'edit':
                   handleEdit(record);
                   break;
+                case 'convert':
+                  handleConvert(record);
+                  break;
                 case 'download':
                   handleDownload(record);
                   break;
-
                 default:
                   break;
               }
@@ -76,7 +119,7 @@ export default function RecentTable({ ...props }: any) {
           trigger={['click']}
         >
           <EllipsisOutlined
-            style={{ cursor: 'pointer', fontSize: '24px' }}
+            style={{ cursor: 'pointer', fontSize: '20px' }}
             onClick={(e: any) => e.preventDefault()}
           />
         </Dropdown>
@@ -84,22 +127,14 @@ export default function RecentTable({ ...props }: any) {
     },
   ];
 
-  const asyncList = () => {
-    return request.list({ entity });
-  };
-  const { result, isLoading, isSuccess }: any = useFetch(asyncList);
-  const firstFiveItems = () => {
-    if (isSuccess && result) return result.slice(0, 5);
-    return [];
-  };
-
   return (
     <Table
-      columns={dataTableColumns}
+      columns={columnsWithActions}
       rowKey={(item: any) => item._id}
-      dataSource={isSuccess && firstFiveItems()}
+      dataSource={rows}
       pagination={false}
       loading={isLoading}
+      size="small"
       scroll={{ x: true }}
     />
   );

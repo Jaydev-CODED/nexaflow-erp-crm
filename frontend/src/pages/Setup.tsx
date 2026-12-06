@@ -138,7 +138,7 @@ export default function Setup() {
               <p>The <code>DATABASE</code> environment variable is not set.</p>
               <p>Add it to <code>backend/.env</code> or the server environment, then restart the backend:</p>
               <pre style={{ margin: '12px 0', padding: 12, background: '#f6f8fa', borderRadius: 4, overflow: 'auto' }}>
-                DATABASE = "mongodb://localhost:27017/idurar"
+                DATABASE = "mongodb://localhost:27017/nexaflow"
               </pre>
               <p>After setting it, restart the backend and click <strong>Retry</strong>.</p>
             </>

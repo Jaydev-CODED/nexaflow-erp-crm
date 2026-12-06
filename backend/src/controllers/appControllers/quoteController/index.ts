@@ -2,10 +2,14 @@ const mongoose = require('mongoose');
 const createCRUDController = require('@/controllers/middlewaresControllers/createCRUDController');
 
 const ProductModel = mongoose.model('Product');
+const InvoiceModel = mongoose.model('Invoice');
+const SettingModel = mongoose.model('Setting');
 
 const { calculate } = require('@/helpers');
 const { increaseBySettingKey } = require('@/middlewares/settings');
+const stockService = require('@/services/stockService');
 const schema = require('./schemaValidate');
+const summary = require('./summary');
 
 import type { Request, Response } from 'express';
 import type { AuthenticatedRequest } from '@/types/common';
@@ -224,11 +228,120 @@ function modelController() {
     });
   };
 
+  methods.summary = async (req: Request, res: Response) => {
+    return summary(Model, req, res);
+  };
+
   methods.convert = async (req: Request, res: Response) => {
+    const quote = await Model.findOne({ _id: req.params.id, removed: false }).exec();
+    if (!quote) {
+      return res.status(404).json({
+        success: false,
+        result: null,
+        message: 'Quote not found',
+      });
+    }
+
+    const existingConverted = await InvoiceModel.findOne({
+      removed: false,
+      'converted.quote': quote._id,
+    }).exec();
+    if (existingConverted) {
+      return res.status(200).json({
+        success: true,
+        result: existingConverted,
+        message: 'Quote was already converted to an invoice',
+      });
+    }
+
+    const lastNumSetting = await SettingModel.findOne({
+      settingKey: 'last_invoice_number',
+      removed: false,
+    }).exec();
+    const nextNumber = (Number(lastNumSetting?.settingValue) || 0) + 1;
+
+    const now = new Date();
+    const dueDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const adminId = (req as AuthenticatedRequest).admin?._id || quote.createdBy;
+
+    const invoiceItems = (quote.items || []).map((item: any) => ({
+      product: item.product?._id || item.product || null,
+      productSnapshot: item.productSnapshot || null,
+      itemName: item.itemName,
+      description: item.description || '',
+      quantity: item.quantity || 1,
+      price: item.price || 0,
+      total: item.total || 0,
+    }));
+
+    for (const item of invoiceItems) {
+      if (item.product && item.quantity) {
+        const productCheck = await ProductModel.findOne({ _id: item.product, removed: false }).exec();
+        if (productCheck && productCheck.trackStock) {
+          const available = (productCheck.stockQuantity || 0) - (productCheck.reservedQuantity || 0);
+          if (available < item.quantity && !productCheck.allowBackorder) {
+            return res.status(400).json({
+              success: false,
+              result: null,
+              message: `Insufficient stock for "${item.itemName}". Available: ${available}, Requested: ${item.quantity}`,
+            });
+          }
+        }
+      }
+    }
+
+    const invoice = await new InvoiceModel({
+      createdBy: adminId,
+      number: nextNumber,
+      year: now.getFullYear(),
+      date: now,
+      expiredDate: dueDate,
+      client: quote.client?._id || quote.client,
+      converted: {
+        from: 'quote',
+        quote: quote._id,
+      },
+      items: invoiceItems,
+      taxRate: quote.taxRate || 0,
+      subTotal: quote.subTotal || 0,
+      taxTotal: quote.taxTotal || 0,
+      total: quote.total || 0,
+      currency: quote.currency || 'USD',
+      discount: quote.discount || 0,
+      status: 'pending',
+      paymentStatus: calculate.sub(quote.total || 0, quote.discount || 0) === 0 ? 'paid' : 'unpaid',
+      notes: quote.notes || `Converted from Quote #${quote.number}`,
+    }).save();
+
+    await InvoiceModel.findOneAndUpdate(
+      { _id: invoice._id },
+      { pdf: `invoice-${invoice._id}.pdf` },
+      { new: true }
+    ).exec();
+
+    for (const item of invoiceItems) {
+      if (item.product && item.quantity) {
+        await stockService.deductStock({
+          productId: item.product,
+          quantity: item.quantity,
+          reference: invoice._id.toString(),
+          referenceModel: 'Invoice',
+          notes: `Converted from quote #${quote.number} -> invoice #${nextNumber}`,
+          createdBy: adminId,
+        });
+      }
+    }
+
+    if (quote.status !== 'accepted') {
+      await Model.findOneAndUpdate({ _id: quote._id }, { $set: { status: 'accepted' } }).exec();
+    }
+
+    increaseBySettingKey({ settingKey: 'last_invoice_number' });
+
     return res.status(200).json({
-      success: false,
-      result: null,
-      message: 'Convert to Invoice not implemented',
+      success: true,
+      result: invoice,
+      message: 'Quote converted to invoice successfully',
     });
   };
 

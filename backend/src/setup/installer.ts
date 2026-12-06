@@ -112,12 +112,12 @@ async function install({
   surname,
 }: InstallInput) {
   const settingData = loadDefaultSettings({
-    idurar_app_email: email,
-    idurar_app_company_email: email,
-    idurar_app_timezone: timezone || undefined,
-    idurar_app_country: country || undefined,
-    idurar_app_language: language || 'en_us',
-    idurar_app_company_name: companyName || undefined,
+    nexaflow_app_email: email,
+    nexaflow_app_company_email: email,
+    nexaflow_app_timezone: timezone || undefined,
+    nexaflow_app_country: country || undefined,
+    nexaflow_app_language: language || 'en_us',
+    nexaflow_app_company_name: companyName || undefined,
     default_currency_code: currency || undefined,
   });
 
