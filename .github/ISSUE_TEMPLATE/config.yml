@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: NexaFlow website
+    url: https://nexaflow.app/
+    about: Visit the official NexaFlow ERP/CRM website.
+  - name: Self-hosted enterprise (cloud)
+    url: https://nexaflow.app/
+    about: Self-hosted enterprise version of NexaFlow.
+  - name: Documentation
+    url: https://github.com/Jaydev-CODED/nexaflow-erp-crm/tree/master/doc
+    about: Implementation-level developer documentation (architecture, API, customization, operations).
+  - name: Security vulnerability
+    url: https://github.com/Jaydev-CODED/nexaflow-erp-crm/security/advisories/new
+    about: Report security issues privately via GitHub Security Advisories (see SECURITY.md).
